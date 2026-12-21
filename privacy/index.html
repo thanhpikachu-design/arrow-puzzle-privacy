@@ -64,7 +64,17 @@ if(android){
   }
   android.hidden=false;
 }
+const preference='arrowpuzzle:web:v1:language';
 const choice=new URLSearchParams(location.search).get('lang');
-render(resolve(choice)||(navigator.languages||[navigator.language]).map(resolve).find(Boolean)||'en-US');
-selector.addEventListener('change',()=>{render(selector.value);try{history.replaceState(null,'','?lang='+selector.value)}catch{}});
+let saved;
+try{saved=localStorage.getItem(preference)}catch{}
+render(resolve(choice)||resolve(saved)||(navigator.languages||[navigator.language]).map(resolve).find(Boolean)||'en-US');
+selector.addEventListener('change',()=>{
+  const code=selector.value;
+  render(code);
+  try{localStorage.setItem(preference,code)}catch{}
+  // Pass an explicit change through the privacy page or a reload to the next game launch.
+  try{sessionStorage.setItem(preference,code)}catch{}
+  try{history.replaceState(null,'','?lang='+code)}catch{}
+});
 </script></body></html>
