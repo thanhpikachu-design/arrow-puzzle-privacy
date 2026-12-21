@@ -16,6 +16,7 @@ h1,h2{font-family:Cove,system-ui;font-weight:900;text-wrap:balance;margin:.32em 
 .play:hover{background:#075851}.play:active{transform:translateY(2px);box-shadow:0 2px #094b4a}.play svg{flex:none}
 .android{max-width:100%;padding:14px 17px 4px;border:1px solid #b6d7cd;background:#ffffff85;border-radius:18px;font:700 16px/1.42 Cove,system-ui}.android div{display:flex;flex-wrap:wrap;gap:0 22px}.android a{max-width:100%}
 @media(max-width:740px){.launch,.play,.android,.hero>div:first-child{width:100%}.lead{margin:.6em 0}.launch{margin-top:18px}.android{font-size:15px}.play{font-size:19px}}
+.after-gallery{width:fit-content;margin:0 auto 36px}.after-gallery div{justify-content:center}
 footer{border-top:1px solid #c2d8ce}footer a{max-width:100%}body{background:linear-gradient(#dbf2ef,#faf8f0 580px)}
 @media(max-width:740px){.hero{display:flex;flex-direction:column;gap:10px;padding:0 0 28px}.poster{width:min(100%,425px);padding:20px 10%}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 11px}.gallery img{border-radius:14px}nav{padding:14px 0;font-size:15px}nav img{width:40px;height:40px}p{font-size:17px}select{max-width:47%}figcaption{font-size:16px}}
 </style></head>
@@ -53,7 +54,14 @@ function render(c){
   });
 }
 const android=document.querySelector('.android');
-if(android)android.hidden=!(navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent));
+if(android){
+  // Keep the web CTA primary on other platforms; the same Store link remains discoverable below the gallery.
+  if(!(navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent))){
+    document.querySelector('main').append(android);
+    android.classList.add('after-gallery');
+  }
+  android.hidden=false;
+}
 const choice=new URLSearchParams(location.search).get('lang');
 render(resolve(choice)||(navigator.languages||[navigator.language]).map(resolve).find(Boolean)||'en-US');
 selector.addEventListener('change',()=>{render(selector.value);try{history.replaceState(null,'','?lang='+selector.value)}catch{}});
